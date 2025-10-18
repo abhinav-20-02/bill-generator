@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bill Generator - Table Version</title>
+  <style>
+    body{display:flex;justify-content:center;padding:30px;background:#f3f3f3;font-family:Arial, sans-serif;}
+    .bill-container{background:#fff;width:800px;padding:25px;border:1px solid #ccc;box-shadow:0 4px 10px rgba(0,0,0,0.1)}
+    h2{text-align:center;margin:0;font-size:22px;}
+    p{text-align:center;margin:3px;font-size:12px;}
+    hr{border:none;border-top:2px solid #ddd;margin:10px 0;}
+    table{width:100%;border-collapse:collapse;margin-top:10px;}
+    th,td{border:1px solid #ccc;padding:8px;text-align:left;}
+    th{background:#eee;}
+    .total{text-align:right;font-weight:bold;}
+    .controls{margin-top:15px;text-align:center;}
+    button{background:#333;color:#fff;border:none;padding:8px 12px;margin:4px;cursor:pointer;border-radius:4px;}
+    button.secondary{background:#777;}
+    input,textarea{width:100%;border:none;outline:none;font-family:inherit;font-size:14px;}
+    textarea{resize:none;}
+  </style>
+</head>
+<body>
+  <div class="bill-container">
+    <h2>FRIENDS ENGINEERING BODY WORKS</h2>
+    <p>SPRAY PAINTING &amp; FIBER WELDING</p>
+    <p>Near Kali Bhuvaneswari Temple, Naduvattam Thamburan Road, Beypore, Calicut - 673015</p>
+    <p>Mob: 9847377744 | 8606377043</p>
+    <hr>
+
+    <table id="billTable">
+      <thead>
+        <tr>
+          <th>Sl No</th>
+          <th>Particulars</th>
+          <th>Qty</th>
+          <th>Rs</th>
+          <th>Ps</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td><textarea></textarea></td>
+          <td><input type="number"/></td>
+          <td><input type="number" class="rs"/></td>
+          <td><input type="number" class="ps"/></td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="4" class="total">TOTAL</td>
+          <td id="grandTotal">0.00</td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <div class="controls">
+      <button id="addRow">+ Add Row</button>
+      <button id="calc" class="secondary">Calculate</button>
+      <button id="print">Print</button>
+      <button id="clear" class="secondary">Clear</button>
+    </div>
+  </div>
+
+  <script>
+    const tableBody = document.querySelector('#billTable tbody');
+    const grandTotalEl = document.getElementById('grandTotal');
+
+    function addRow(){
+      const rowCount = tableBody.rows.length + 1;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${rowCount}</td>
+        <td><textarea></textarea></td>
+        <td><input type="number"/></td>
+        <td><input type="number" class="rs"/></td>
+        <td><input type="number" class="ps"/></td>
+      `;
+      tableBody.appendChild(tr);
+    }
+
+    function calculate(){
+      let total = 0;
+      tableBody.querySelectorAll('tr').forEach(row => {
+        const rs = parseFloat(row.querySelector('.rs')?.value) || 0;
+        const ps = parseFloat(row.querySelector('.ps')?.value) || 0;
+        total += rs + (ps/100);
+      });
+      grandTotalEl.textContent = total.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2});
+    }
+
+    document.getElementById('addRow').addEventListener('click', addRow);
+    document.getElementById('calc').addEventListener('click', calculate);
+    document.getElementById('print').addEventListener('click', () => window.print());
+    document.getElementById('clear').addEventListener('click', () => {
+      if(confirm('Clear all rows?')){
+        tableBody.innerHTML = '';
+        addRow();
+        calculate();
+      }
+    });
+
+    tableBody.addEventListener('input', e => {
+      if(e.target.classList.contains('rs') || e.target.classList.contains('ps')) calculate();
+    });
+
+    addRow();
+  </script>
+</body>
+</html>
